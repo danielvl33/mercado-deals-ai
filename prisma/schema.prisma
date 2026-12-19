@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OfferStatus {
+  READY
+  DRAFT
+  PAUSED
+  QUEUED
+  PUBLISHED
+}
+
+enum OfferSource {
+  MOCK
+  MANUAL
+  OFFICIAL
+}
+
+enum PublicationChannel {
+  INSTAGRAM
+  FACEBOOK_PAGE
+}
+
+enum PublicationStatus {
+  NEEDS_REVIEW
+  APPROVED
+  PENDING
+  PUBLISHING
+  PUBLISHED
+  FAILED
+}
+
+model Offer {
+  id           String           @id @default(cuid())
+  name         String
+  category     String
+  price        Decimal          @db.Decimal(12, 2)
+  oldPrice     Decimal?         @db.Decimal(12, 2)
+  commission   Decimal?         @db.Decimal(12, 2)
+  status       OfferStatus      @default(DRAFT)
+  sourceUrl    String
+  affiliateUrl String?
+  source       OfferSource      @default(MANUAL)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  publications PublicationJob[]
+  auditLogs    AuditLog[]
+
+  @@index([status, createdAt])
+}
+
+model MetaCredential {
+  id               String    @id @default("primary")
+  encryptedPayload String
+  connectedAt      DateTime
+  expiresAt        DateTime?
+  updatedAt        DateTime  @updatedAt
+}
+
+model PublicationJob {
+  id             String             @id @default(cuid())
+  offerId        String
+  channel        PublicationChannel
+  destinationId  String
+  status         PublicationStatus  @default(NEEDS_REVIEW)
+  dedupeKey      String             @unique
+  content        String
+  reviewedAt     DateTime?
+  publishedAt    DateTime?
+  externalPostId String?
+  attempts       Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  offer          Offer              @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  auditLogs      AuditLog[]
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id               String          @id @default(cuid())
+  event            String
+  details          Json?
+  offerId          String?
+  publicationJobId String?
+  createdAt        DateTime        @default(now())
+  offer            Offer?          @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  publicationJob   PublicationJob? @relation(fields: [publicationJobId], references: [id], onDelete: SetNull)
+
+  @@index([offerId, createdAt])
+  @@index([publicationJobId, createdAt])
+}
