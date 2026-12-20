@@ -1,5 +1,11 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm run build",
+  "crons": [
+    {
+      "path": "/api/cron/offers",
+      "schedule": "0 * * * *"
+    }
+  ],
   "cleanUrls": true
 }

@@ -28,6 +28,7 @@ export default function Home(){
    const [copyLoading,setCopyLoading]=useState(false);
    const [metaStatus,setMetaStatus]=useState<MetaConnectionSummary|null>(null);
    const [metaError,setMetaError]=useState("");
+   const [channelStatus,setChannelStatus]=useState<{whatsapp:boolean;telegram:boolean;mercadolivre:boolean;shopee:boolean}|null>(null);
    const [destinationId,setDestinationId]=useState("");
    const [programApproval,setProgramApproval]=useState(false);
    useEffect(()=>{
@@ -36,6 +37,7 @@ export default function Home(){
     if(!readOnlyDemo){
      void listPublicationJobs().then(value=>{if(mounted)setJobs(value)}).catch(error=>{if(mounted)setQueueError(error instanceof Error?error.message:"Não foi possível carregar a fila.")});
      void getMetaConnectionSummary().then(value=>{if(mounted)setMetaStatus(value)}).catch(error=>{if(mounted)setMetaError(error instanceof Error?error.message:"Não foi possível verificar a conexão Meta.")});
+     void fetch("/api/channels/status",{cache:"no-store"}).then(response=>response.ok?response.json():null).then(value=>{if(mounted&&value)setChannelStatus(value)}).catch(()=>undefined);
     }
     return()=>{mounted=false}
    },[]);
@@ -119,7 +121,8 @@ export default function Home(){
     <div className="channel"><div className="channelIcon face"><Facebook size={19}/></div><div><b>Página do Facebook</b><small>Conta que você autorizou no fluxo Meta</small></div><span className={"pill "+(metaStatus?.connected&&metaStatus.pages.length?"":"pending")}>{metaStatus?.connected&&metaStatus.pages.length?"Conectada":"Pendente"}</span></div>
     {metaError&&<p role="status" className="fieldError">{metaError}</p>}
     {readOnlyDemo?<p className="muted tiny">Conexões externas desativadas nesta demonstração pública.</p>:<a className="textButton connectMeta" href="/api/meta/connect">Conectar Instagram profissional e Página via Meta</a>}
-    <div className="channel"><div className="channelIcon"><Send size={18}/></div><div><b>WhatsApp / Telegram</b><small>Não suportados por este fluxo</small></div><span className="pill blocked">Bloqueado</span></div>
+    <div className="channel"><div className="channelIcon"><Send size={18}/></div><div><b>WhatsApp Business</b><small>Cloud API oficial</small></div><span className={"pill "+(channelStatus?.whatsapp?"published":"pending")}>{channelStatus?.whatsapp?"Conectado":"Pendente"}</span></div>
+    <div className="channel"><div className="channelIcon"><Send size={18}/></div><div><b>Telegram</b><small>Bot API oficial</small></div><span className={"pill "+(channelStatus?.telegram?"published":"pending")}>{channelStatus?.telegram?"Conectado":"Pendente"}</span></div>
     <div className="channel"><div className="channelIcon"><Link2 size={18}/></div><div><b>Buscadores / mídia offline</b><small>Não suportados por este fluxo</small></div><span className="pill blocked">Bloqueado</span></div>
     <div className="hint"><b>Regra de compliance</b><p>Somente Instagram profissional e Página do Facebook podem ser selecionados. Antes de enfileirar, confirme que o canal público está cadastrado e aprovado no seu programa do Mercado Livre. WhatsApp, Telegram, buscadores e mídia offline permanecem bloqueados neste fluxo; confirme sempre os termos atuais.</p></div>
    </article></div>

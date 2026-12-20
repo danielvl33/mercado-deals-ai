@@ -53,6 +53,7 @@ model Offer {
   auditLogs    AuditLog[]
 
   @@index([status, createdAt])
+  @@unique([sourceUrl])
 }
 
 model MetaCredential {
