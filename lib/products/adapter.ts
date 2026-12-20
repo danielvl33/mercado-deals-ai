@@ -19,6 +19,7 @@ export class MockOfferSource implements OfferSource {
       status: "Pronta",
       sourceUrl: "",
       affiliateUrl: null,
+      imageUrl: null,
       source: "mock",
     },
     {
@@ -31,6 +32,7 @@ export class MockOfferSource implements OfferSource {
       status: "Rascunho",
       sourceUrl: "",
       affiliateUrl: null,
+      imageUrl: null,
       source: "mock",
     },
     {
@@ -43,6 +45,7 @@ export class MockOfferSource implements OfferSource {
       status: "Pausada",
       sourceUrl: "",
       affiliateUrl: null,
+      imageUrl: null,
       source: "mock",
     },
   ];
@@ -68,6 +71,7 @@ export class MockOfferSource implements OfferSource {
       status: "Rascunho",
       sourceUrl: product.sourceUrl,
       affiliateUrl: product.affiliateUrl ?? null,
+      imageUrl: product.imageUrl ?? null,
       source: "manual",
     };
     this.offers.unshift(offer);

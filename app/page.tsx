@@ -12,12 +12,12 @@
  import { productInputSchema } from "@/lib/products/validation";
 const money=(n:number)=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 export default function Home(){
-  const readOnlyDemo=process.env.NODE_ENV==="production";
+  const readOnlyDemo=process.env.NEXT_PUBLIC_READ_ONLY_DEMO==="true";
   const [offers,setOffers]=useState<Offer[]>([]);
   const [dataSource,setDataSource]=useState<"mock"|"postgres">("mock");
  const [active,setActive]=useState("Visão geral");
  const [show,setShow]=useState(false);
- const [name,setName]=useState(""); const [url,setUrl]=useState(""); const [affiliateUrl,setAffiliateUrl]=useState(""); const [price,setPrice]=useState("");
+ const [name,setName]=useState(""); const [url,setUrl]=useState(""); const [affiliateUrl,setAffiliateUrl]=useState(""); const [imageUrl,setImageUrl]=useState(""); const [price,setPrice]=useState("");
   const [formError,setFormError]=useState("");
   const [pageError,setPageError]=useState("");
    const [jobs,setJobs]=useState<PublicationJob[]>([]);
@@ -43,9 +43,18 @@ export default function Home(){
  const nav=[["Visão geral",Activity],["Ofertas",BadgePercent],["Publicações",Send],["Canais",Link2],["Relatórios",ChartNoAxesCombined],["Configurações",Settings2]] as const;
   const add=async(event:FormEvent<HTMLFormElement>)=>{
    event.preventDefault();
-   const parsed=productInputSchema.safeParse({name,sourceUrl:url,affiliateUrl,price});
+   const parsed=productInputSchema.safeParse({name,sourceUrl:url,affiliateUrl,imageUrl,price});
    if(!parsed.success){setFormError(parsed.error.issues[0]?.message??"Confira os dados informados.");return}
-   try{const offer=await createOffer(parsed.data);setOffers(p=>[offer,...p]);setName("");setUrl("");setAffiliateUrl("");setPrice("");setFormError("");setShow(false);setActive("Ofertas")}catch(error){setFormError(error instanceof Error?error.message:"Não foi possível salvar a oferta.")}
+   try{const offer=await createOffer(parsed.data);setOffers(p=>[offer,...p]);setName("");setUrl("");setAffiliateUrl("");setImageUrl("");setPrice("");setFormError("");setShow(false);setActive("Ofertas")}catch(error){setFormError(error instanceof Error?error.message:"Não foi possível salvar a oferta.")}
+  };
+  const generateMercadoLivreLink=async()=>{
+   if(!url){setFormError("Informe o link original do Mercado Livre.");return}
+   try{
+    const response=await fetch("/api/affiliate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({platform:"mercadolivre",productUrl:url})});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"Não foi possível gerar o link.");
+    setAffiliateUrl(payload.affiliateUrl);setFormError("");
+   }catch(error){setFormError(error instanceof Error?error.message:"Não foi possível gerar o link.");}
   };
   const enqueue=async(event:FormEvent<HTMLFormElement>)=>{
    event.preventDefault();
@@ -72,6 +81,15 @@ export default function Home(){
   const approve=async(jobId:string)=>{
    try{const updated=await approvePublication(jobId);setJobs(current=>current.map(job=>job.id===updated.id?updated:job));setQueueError("Revisão registrada. A publicação aguarda uma integração de envio.");}
    catch(error){setQueueError(error instanceof Error?error.message:"Não foi possível registrar a revisão.")}
+  };
+  const publish=async(job:PublicationJob)=>{
+   try{
+    const response=await fetch(job.channel==="instagram"?"/api/publish/instagram":"/api/publish/facebook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jobId:job.id})});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error||"Não foi possível publicar.");
+    setQueueError(`Publicação realizada: ${payload.publishedUrl}`);
+    setJobs(current=>current.map(item=>item.id===job.id?{...item,status:"published"}:item));
+   }catch(error){setQueueError(error instanceof Error?error.message:"Não foi possível publicar.");}
   };
   const suggestCopy=async()=>{
    if(!queueTarget)return;
@@ -105,12 +123,12 @@ export default function Home(){
     <div className="channel"><div className="channelIcon"><Link2 size={18}/></div><div><b>Buscadores / mídia offline</b><small>Não suportados por este fluxo</small></div><span className="pill blocked">Bloqueado</span></div>
     <div className="hint"><b>Regra de compliance</b><p>Somente Instagram profissional e Página do Facebook podem ser selecionados. Antes de enfileirar, confirme que o canal público está cadastrado e aprovado no seu programa do Mercado Livre. WhatsApp, Telegram, buscadores e mídia offline permanecem bloqueados neste fluxo; confirme sempre os termos atuais.</p></div>
    </article></div>
-   {active==="Publicações"&&<article className="panel queuePanel"><div className="panelHead"><div><h2>Fila de publicação</h2><p>Todo item exige revisão humana; o envio automático ainda não está conectado.</p></div><Send size={20}/></div>{queueError&&<p role="status" className="fieldError">{queueError}</p>}{readOnlyDemo?<p className="muted">Fila desativada no demo público somente leitura.</p>:jobs.length===0?<p className="muted">Nenhuma publicação na fila. Configure DATABASE_URL para persistir publicações.</p>:<div className="queueList">{jobs.map(job=><div className="queueItem" key={job.id}><div className="queueMeta"><b>{job.offerName}</b><span>{job.channel==="instagram"?"Instagram":"Página do Facebook"} · {job.status==="needs_review"?"Aguardando revisão":job.status==="pending"?"Aprovada, aguardando envio":job.status}</span></div><p>{job.content}</p>{job.status==="needs_review"&&<button type="button" className="primary" onClick={()=>void approve(job.id)}>Revisar e aprovar</button>}</div>)}</div>}</article>}
+   {active==="Publicações"&&<article className="panel queuePanel"><div className="panelHead"><div><h2>Fila de publicação</h2><p>Todo item exige revisão humana; publicar é uma ação separada e explícita.</p></div><Send size={20}/></div>{queueError&&<p role="status" className="fieldError">{queueError}</p>}{readOnlyDemo?<p className="muted">Fila desativada no demo público somente leitura.</p>:jobs.length===0?<p className="muted">Nenhuma publicação na fila. Configure DATABASE_URL para persistir publicações.</p>:<div className="queueList">{jobs.map(job=><div className="queueItem" key={job.id}><div className="queueMeta"><b>{job.offerName}</b><span>{job.channel==="instagram"?"Instagram":"Página do Facebook"} · {job.status==="needs_review"?"Aguardando revisão":job.status==="pending"?"Aprovada, pronta para publicar":job.status==="published"?"Publicado":job.status}</span></div><p>{job.content}</p>{job.status==="needs_review"&&<button type="button" className="primary" onClick={()=>void approve(job.id)}>Revisar e aprovar</button>}{job.status==="pending"&&<button type="button" className="primary" onClick={()=>void publish(job)}>Aprovar e publicar</button>}</div>)}</div>}</article>}
    <div className="bottomGrid"><article className="panel"><div className="panelHead"><div><h2>Fluxo inteligente</h2><p>Etapas planejadas da automação</p></div><Bot size={20}/></div><div className="steps"><div><i className="done">1</i><span><b>Receber produto e link de afiliado</b><small>Entrada manual inicialmente; integração autorizada depois.</small></span></div><div><i>2</i><span><b>Validar dados e elegibilidade</b><small>Checar preço, link e canal cadastrado.</small></span></div><div><i>3</i><span><b>Gerar texto e criativo</b><small>Conteúdo com identificação de publicidade/afiliado.</small></span></div><div><i>4</i><span><b>Publicar e medir resultados</b><small>Após conectar e aprovar as permissões oficiais.</small></span></div></div></article>
     <article className="panel"><div className="panelHead"><div><h2>Saúde da operação</h2><p>Checklist para colocar no ar</p></div><TrendingUp size={20}/></div><div className="check"><span className="checkIcon ok">✓</span><div><b>Painel inicial criado</b><small>Protótipo local pronto</small></div></div><div className="check"><span className="checkIcon wait">!</span><div><b>Conta Instagram profissional</b><small>Converter para Criador ou Empresa</small></div></div><div className="check"><span className="checkIcon wait">!</span><div><b>Meta Business e permissões</b><small>Vincular Instagram e página</small></div></div><div className="check"><span className="checkIcon wait">!</span><div><b>Fonte oficial de ofertas</b><small>Definir método permitido pelo Mercado Livre</small></div></div></article></div>
    <footer>Mercado Deals AI · MVP 0.1 · Sem publicação automática; confira os termos e permissões oficiais.</footer>
   </section>
-  {show&&<div className="modalBackdrop"><form className="modal" onSubmit={add}><div className="panelHead"><div><h2>Adicionar oferta</h2><p>Informe o produto, o link original e, se disponível, o link de afiliado.</p></div><button type="button" className="close" onClick={()=>setShow(false)}>×</button></div><label>Nome do produto<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Fone Bluetooth"/></label><label>Link original<input required type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="Cole o link original do Mercado Livre"/></label><label>Link de afiliado (opcional)<input type="url" value={affiliateUrl} onChange={e=>setAffiliateUrl(e.target.value)} placeholder="Cole o link oficial de afiliado, se já tiver"/></label><label>Preço atual (R$)<input required type="number" min="0.01" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} placeholder="99,90"/></label>{formError&&<p role="alert" className="fieldError">{formError}</p>}<p className="muted tiny">Sem link de afiliado validado, a oferta não pode entrar na fila. O sistema não gera links do Mercado Livre.</p><button type="submit" className="primary full">Salvar rascunho</button></form></div>}
+  {show&&<div className="modalBackdrop"><form className="modal" onSubmit={add}><div className="panelHead"><div><h2>Adicionar oferta</h2><p>Informe o produto, o link original e os dados necessários para publicação.</p></div><button type="button" className="close" onClick={()=>setShow(false)}>×</button></div><label>Nome do produto<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Fone Bluetooth"/></label><label>Link original<input required type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="Cole o link original do Mercado Livre"/></label><label>Link de afiliado (opcional)<input type="url" value={affiliateUrl} onChange={e=>setAffiliateUrl(e.target.value)} placeholder="Cole o link oficial de afiliado, se já tiver"/></label><button type="button" className="textButton generateButton" onClick={()=>void generateMercadoLivreLink()}>Gerar link oficial do Mercado Livre</button><label>Imagem pública para Instagram (opcional)<input type="url" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} placeholder="https://cdn.../produto.jpg"/></label><label>Preço atual (R$)<input required type="number" min="0.01" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} placeholder="99,90"/></label>{formError&&<p role="alert" className="fieldError">{formError}</p>}<p className="muted tiny">O Instagram exige uma imagem pública. O Mercado Livre fornece o link pela API oficial depois que suas credenciais forem configuradas.</p><button type="submit" className="primary full">Salvar rascunho</button></form></div>}
   {queueTarget&&<div className="modalBackdrop"><form className="modal" onSubmit={enqueue}><div className="panelHead"><div><h2>Enfileirar publicação</h2><p>{queueTarget.offer.name} · {queueTarget.channel==="instagram"?"Instagram":"Página do Facebook"}</p></div><button type="button" className="close" onClick={()=>setQueueTarget(null)}>×</button></div><label>Conta conectada<select required value={destinationId} onChange={event=>setDestinationId(event.target.value)}><option value="">Selecione uma conta</option>{getDestinations(queueTarget.channel).map(destination=><option key={destination.id} value={destination.id}>{destination.label}</option>)}</select></label><button type="button" className="textButton generateButton" disabled={copyLoading} onClick={()=>void suggestCopy()}>{copyLoading?"Gerando sugestão…":"Gerar sugestão opcional"}</button>{creativeBrief&&<p className="creativeBrief"><b>Ideia visual:</b> {creativeBrief}</p>}<label>Texto para revisão<textarea required maxLength={5000} value={publicationText} onChange={event=>setPublicationText(event.target.value)} placeholder="Escreva ou gere uma sugestão. Revise o texto antes de enfileirar."/></label><label className="approvalCheck"><input type="checkbox" checked={programApproval} onChange={event=>setProgramApproval(event.target.checked)}/> Confirmei que este canal público está cadastrado e aprovado no programa do Mercado Livre.</label><p className="muted tiny">O item ficará aguardando revisão humana. A aprovação não publica; é necessário configurar e autorizar uma integração de envio.</p>{queueError&&<p role="alert" className="fieldError">{queueError}</p>}<button type="submit" className="primary full">Adicionar à fila para revisão</button></form></div>}
  </main>
 }

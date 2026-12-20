@@ -45,6 +45,7 @@ model Offer {
   status       OfferStatus      @default(DRAFT)
   sourceUrl    String
   affiliateUrl String?
+  imageUrl     String?
   source       OfferSource      @default(MANUAL)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
@@ -73,6 +74,7 @@ model PublicationJob {
   reviewedAt     DateTime?
   publishedAt    DateTime?
   externalPostId String?
+  publishedUrl   String?
   attempts       Int                @default(0)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt

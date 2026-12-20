@@ -23,6 +23,18 @@ export const productInputSchema = z.object({
       })
       .optional(),
   ),
+  imageUrl: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z
+      .string()
+      .trim()
+      .max(2048)
+      .url("Informe uma URL válida para a imagem.")
+      .refine((value) => ["http:", "https:"].includes(new URL(value).protocol), {
+        message: "A imagem deve usar http:// ou https://.",
+      })
+      .optional(),
+  ),
   price: z.coerce.number().finite().positive("O preço deve ser maior que zero."),
   category: z.string().trim().min(1).max(80).default("Importado"),
 });
@@ -37,6 +49,7 @@ export const offerSchema = z.object({
   status: z.enum(["Pronta", "Rascunho", "Pausada", "Enfileirada", "Publicada"]),
   sourceUrl: z.string(),
   affiliateUrl: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   source: z.enum(["mock", "manual", "official"]),
 });
 export const offersSchema = z.array(offerSchema);

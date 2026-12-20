@@ -12,5 +12,6 @@ export type Offer = {
   status: OfferStatus;
   sourceUrl: string;
   affiliateUrl: string | null;
+  imageUrl: string | null;
   source: OfferOrigin;
 };

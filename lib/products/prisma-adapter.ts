@@ -39,6 +39,7 @@ function toApplicationOffer(record: DatabaseOffer): Offer {
     status: applicationStatus[record.status],
     sourceUrl: record.sourceUrl,
     affiliateUrl: record.affiliateUrl,
+    imageUrl: record.imageUrl,
     source: applicationSource[record.source],
   };
 }
@@ -64,6 +65,7 @@ export class PrismaOfferSource implements OfferSource {
         oldPrice: product.price,
         sourceUrl: product.sourceUrl,
         affiliateUrl: product.affiliateUrl ?? null,
+        imageUrl: product.imageUrl ?? null,
         source: "MANUAL",
         status: databaseStatus.Rascunho,
       },
