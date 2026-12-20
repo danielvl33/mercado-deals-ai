@@ -23,7 +23,7 @@ export async function GET(): Promise<NextResponse> {
     meta,
     facebook,
     instagram,
-    whatsapp: false,
+    whatsapp: Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_ACCESS_TOKEN),
     telegram: false,
     mercadolivre: Boolean(process.env.ML_CLIENT_ID && process.env.ML_CLIENT_SECRET && process.env.ML_AFFILIATE_LINK_ENDPOINT),
     shopee: Boolean(process.env.SHOPEE_PARTNER_ID && process.env.SHOPEE_PARTNER_KEY && process.env.SHOPEE_AFFILIATE_LINK_ENDPOINT),
