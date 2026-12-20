@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { completeMetaConnection } from "@/lib/meta/oauth";
 
 const stateCookie = "meta_oauth_state";
@@ -17,6 +18,9 @@ function redirectToDashboard(request: NextRequest, status: string): NextResponse
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   const params = request.nextUrl.searchParams;
   if (params.has("error")) {
     return redirectToDashboard(request, "denied");

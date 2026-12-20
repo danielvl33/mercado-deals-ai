@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2D3277" />
+    <title>Mercado Deals AI</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="brand" href="#" aria-label="Mercado Deals AI">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20.59 13.41 11 23l-9-9V5h9l9.59 8.41Z"/><circle cx="7" cy="8" r="1.5"/></svg>
+          </span>
+          <span>
+            <strong>MERCADO DEALS</strong>
+            <small>AI · AFFILIATE STUDIO</small>
+          </span>
+        </a>
+
+        <div class="workspace"><span class="status-dot"></span> Ambiente de demonstração</div>
+
+        <nav class="nav">
+          <p>MENU PRINCIPAL</p>
+          <button class="nav-item active" type="button" data-section="Visão geral">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+            Visão geral
+          </button>
+          <button class="nav-item" type="button" data-section="Ofertas">
+            <svg viewBox="0 0 24 24"><path d="M20 13 11 22l-9-9V4h9l9 9Z"/><circle cx="7" cy="9" r="1"/></svg>
+            Ofertas
+          </button>
+          <button class="nav-item" type="button" data-section="Publicações">
+            <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+            Publicações
+          </button>
+          <button class="nav-item" type="button" data-section="Canais">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"/></svg>
+            Canais
+          </button>
+        </nav>
+
+        <div class="profile">
+          <span class="avatar">MD</span>
+          <span><strong>Minha operação</strong><small>Afiliado Mercado Livre</small></span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">CENTRAL DE OPERAÇÕES</span>
+            <h1 id="page-title">Visão geral</h1>
+            <p>Gerencie suas ofertas e conteúdos em um só lugar.</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="system-status"><i></i> Demo público</span>
+            <span class="readonly-pill">Somente leitura</span>
+          </div>
+        </header>
+
+        <section class="notice" role="status">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div>
+            <strong>Demo público somente leitura</strong>
+            <p>Os dados exibidos são fictícios. Edição, conexões e publicações estão desativadas.</p>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="Resumo">
+          <article class="stat">
+            <div><span>Ofertas cadastradas</span><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+            <strong id="offer-count">3</strong>
+            <small>Produtos no seu catálogo</small>
+          </article>
+          <article class="stat">
+            <div><span>Prontas para publicar</span><svg viewBox="0 0 24 24"><path d="m12 3-2.5 5.5L4 11l5.5 2.5L12 19l2.5-5.5L20 11l-5.5-2.5L12 3Z"/></svg></div>
+            <strong>1</strong>
+            <small>Aguardando canal conectado</small>
+          </article>
+          <article class="stat">
+            <div><span>Publicações realizadas</span><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></div>
+            <strong>0</strong>
+            <small>Integrações ainda não conectadas</small>
+          </article>
+          <article class="stat">
+            <div><span>Comissões registradas</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-1-1-5-1.5-5 1 0 2.5 6 1 6 4 0 2.5-4 3-7 1M12 6v12"/></svg></div>
+            <strong>—</strong>
+            <small>Aguardando dados oficiais</small>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel offers-panel">
+            <header class="panel-header">
+              <div><h2>Ofertas recentes</h2><p>Produtos adicionados à sua central</p></div>
+              <button class="text-button" type="button" id="view-all">Ver todas</button>
+            </header>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Produto</th><th>Preço</th><th>Comissão*</th><th>Status</th></tr></thead>
+                <tbody id="offers-body"></tbody>
+              </table>
+            </div>
+            <small class="footnote">* Valores ilustrativos para demonstração, não representam comissão real.</small>
+          </article>
+
+          <article class="panel channels-panel">
+            <header class="panel-header">
+              <div><h2>Conexões sociais</h2><p>Canais previstos para publicação</p></div>
+            </header>
+            <div class="channel">
+              <span class="channel-icon instagram-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>
+              </span>
+              <div><strong>Instagram profissional</strong><small>Criador/Empresa vinculado a uma Página</small></div>
+              <span class="pill pending">Pendente</span>
+            </div>
+            <div class="channel">
+              <span class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></svg>
+              </span>
+              <div><strong>Página do Facebook</strong><small>Conta prevista para publicação</small></div>
+              <span class="pill pending">Pendente</span>
+            </div>
+            <p class="muted tiny">Conexões externas desativadas nesta demonstração pública.</p>
+            <div class="channel">
+              <span class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+              </span>
+              <div><strong>WhatsApp / Telegram</strong><small>Não suportados por este fluxo</small></div>
+              <span class="pill blocked">Bloqueado</span>
+            </div>
+            <div class="channel">
+              <span class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              </span>
+              <div><strong>Buscadores / mídia offline</strong><small>Não suportados por este fluxo</small></div>
+              <span class="pill blocked">Bloqueado</span>
+            </div>
+            <div class="hint">
+              <strong>Regra de compliance</strong>
+              <p>Somente Instagram profissional e Página do Facebook podem ser selecionados. WhatsApp, Telegram, buscadores e mídia offline permanecem bloqueados.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel">
+            <header class="panel-header"><div><h2>Fluxo inteligente</h2><p>Etapas planejadas da automação</p></div></header>
+            <ol class="steps">
+              <li><span>1</span><div><strong>Receber produto e link</strong><small>Entrada manual ou fonte oficial autorizada</small></div></li>
+              <li><span>2</span><div><strong>Validar dados e elegibilidade</strong><small>Checar preço, link e canal cadastrado</small></div></li>
+              <li><span>3</span><div><strong>Gerar texto e criativo</strong><small>Conteúdo com identificação de publicidade</small></div></li>
+              <li><span>4</span><div><strong>Publicar e medir</strong><small>Após aprovação humana e permissões oficiais</strong></div></li>
+            </ol>
+          </article>
+          <article class="panel">
+            <header class="panel-header"><div><h2>Saúde da operação</h2><p>Checklist para colocar no ar</p></div></header>
+            <div class="check"><span class="ok">✓</span><div><strong>Painel inicial criado</strong><small>Protótipo local pronto</small></div></div>
+            <div class="check"><span class="wait">!</span><div><strong>Conta Instagram profissional</strong><small>Converter para Criador ou Empresa</small></div></div>
+            <div class="check"><span class="wait">!</span><div><strong>Meta Business e permissões</strong><small>Vincular Instagram e página</small></div></div>
+            <div class="check"><span class="wait">!</span><div><strong>Fonte oficial de ofertas</strong><small>Definir método permitido pelo Mercado Livre</small></div></div>
+          </article>
+        </section>
+
+        <footer>Mercado Deals AI · Demo público · Sem publicação automática.</footer>
+      </main>
+    </div>
+    <script src="./script.js"></script>
+  </body>
+</html>

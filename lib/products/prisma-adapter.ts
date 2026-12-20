@@ -4,8 +4,8 @@ import type {
   OfferSource as DatabaseOfferSource,
   OfferStatus as DatabaseOfferStatus,
 } from "@prisma/client";
-import type { ProductSourceAdapter } from "./adapter";
-import type { Offer, OfferSource, OfferStatus } from "./types";
+import type { OfferSource } from "./adapter";
+import type { Offer, OfferOrigin, OfferStatus } from "./types";
 import { productInputSchema, type ProductInput } from "./validation";
 
 const databaseStatus: Record<OfferStatus, "READY" | "DRAFT" | "PAUSED" | "QUEUED" | "PUBLISHED"> = {
@@ -22,7 +22,7 @@ const applicationStatus: Record<DatabaseOfferStatus, OfferStatus> = {
   QUEUED: "Enfileirada",
   PUBLISHED: "Publicada",
 };
-const applicationSource: Record<DatabaseOfferSource, OfferSource> = {
+const applicationSource: Record<DatabaseOfferSource, OfferOrigin> = {
   MOCK: "mock",
   MANUAL: "manual",
   OFFICIAL: "official",
@@ -43,7 +43,7 @@ function toApplicationOffer(record: DatabaseOffer): Offer {
   };
 }
 
-export class PrismaProductSourceAdapter implements ProductSourceAdapter {
+export class PrismaOfferSource implements OfferSource {
   async listOffers(): Promise<Offer[]> {
     const records = await prisma.offer.findMany({ orderBy: { createdAt: "desc" } });
     return records.map(toApplicationOffer);

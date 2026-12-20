@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { enqueuePublication, listPublicationJobs } from "@/lib/publications/service";
 import { publicationRequestSchema } from "@/lib/publications/validation";
 
@@ -21,6 +22,9 @@ export async function GET(): Promise<NextResponse> {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   const payload: unknown = await request.json().catch(() => null);
   const parsed = publicationRequestSchema.safeParse(payload);
   if (!parsed.success) {

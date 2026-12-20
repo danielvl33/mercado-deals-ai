@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { assertMetaEncryptionKey } from "@/lib/meta/credential-store";
 import { getMetaAuthorizationUrl } from "@/lib/meta/oauth";
 
@@ -8,6 +9,9 @@ const stateCookie = "meta_oauth_state";
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   try {
     if (!process.env.DATABASE_URL) {
       throw new Error("Configure DATABASE_URL antes de conectar a Meta.");

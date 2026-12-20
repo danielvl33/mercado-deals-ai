@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { createOffer, listOffers } from "@/lib/products/service";
 import { productInputSchema } from "@/lib/products/validation";
 
@@ -20,6 +21,9 @@ export async function GET(): Promise<NextResponse> {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   const payload: unknown = await request.json().catch(() => null);
   const parsed = productInputSchema.safeParse(payload);
   if (!parsed.success) {

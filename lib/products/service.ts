@@ -1,23 +1,23 @@
 import "server-only";
 
-import { MockProductSourceAdapter, type ProductSourceAdapter } from "./adapter";
-import { PrismaProductSourceAdapter } from "./prisma-adapter";
+import { MockOfferSource, type OfferSource } from "./adapter";
+import { PrismaOfferSource } from "./prisma-adapter";
 import type { Offer } from "./types";
 import { productInputSchema, type ProductInput } from "./validation";
 
-const sourceAdapter: ProductSourceAdapter = process.env.DATABASE_URL
-  ? new PrismaProductSourceAdapter()
-  : new MockProductSourceAdapter();
+const offerSource: OfferSource = process.env.DATABASE_URL
+  ? new PrismaOfferSource()
+  : new MockOfferSource();
 
 export async function listOffers(): Promise<Offer[]> {
-  return sourceAdapter.listOffers();
+  return offerSource.listOffers();
 }
 
 export async function getOfferById(id: string): Promise<Offer | null> {
-  return sourceAdapter.getOfferById(id);
+  return offerSource.getOfferById(id);
 }
 
 export async function createOffer(input: ProductInput): Promise<Offer> {
   const validatedInput = productInputSchema.parse(input);
-  return sourceAdapter.createManualOffer(validatedInput);
+  return offerSource.createManualOffer(validatedInput);
 }

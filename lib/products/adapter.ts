@@ -1,13 +1,13 @@
 import type { Offer } from "./types";
 import { productInputSchema, type ProductInput } from "./validation";
 
-export interface ProductSourceAdapter {
+export interface OfferSource {
   listOffers(): Promise<Offer[]>;
   getOfferById(id: string): Promise<Offer | null>;
   createManualOffer(input: ProductInput): Promise<Offer>;
 }
 
-export class MockProductSourceAdapter implements ProductSourceAdapter {
+export class MockOfferSource implements OfferSource {
   private readonly offers: Offer[] = [
     {
       id: "demo-1",

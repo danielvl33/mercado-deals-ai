@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { approvePublication } from "@/lib/publications/service";
 
 export async function POST(
   _request: NextRequest,
   context: { params: { id: string } },
 ): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   try {
     return NextResponse.json(await approvePublication(context.params.id));
   } catch (error) {

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectPublicDemoWrite } from "@/lib/server/demo-mode";
 import { generateCopySuggestion } from "@/lib/ai/copy-generator";
 import { copyGenerationRequestSchema } from "@/lib/ai/validation";
 import { getOfferById } from "@/lib/products/service";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const readOnlyResponse = rejectPublicDemoWrite();
+  if (readOnlyResponse) return readOnlyResponse;
+
   if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json({ error: "Configure OPENAI_API_KEY para gerar sugestões." }, { status: 503 });
   }
