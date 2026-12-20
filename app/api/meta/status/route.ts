@@ -7,7 +7,7 @@ export async function GET(): Promise<NextResponse> {
   try {
     if (!process.env.DATABASE_URL) {
       return NextResponse.json(
-        { error: "Configure DATABASE_URL e META_TOKEN_ENCRYPTION_KEY para consultar a conexão Meta." },
+        { error: "Configure DATABASE_URL para consultar a conexão Meta." },
         { status: 503 },
       );
     }
