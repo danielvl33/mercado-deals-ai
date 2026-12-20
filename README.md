@@ -1,6 +1,6 @@
-# Mercado Deals AI — MVP 0.1
+# Mercado Deals AI
 
-Painel responsivo para organizar ofertas do programa de afiliados do Mercado Livre. O MVP não consulta nem gera links do Mercado Livre e não publica em redes sociais: a fonte oficial ainda precisa ser definida e não há integração de envio.
+Painel operacional para organizar ofertas do Mercado Livre e Shopee, com geração de links afiliados, fila de publicação, OAuth Meta e aprovação humana obrigatória. Não há scraping: integrações dependem de APIs oficiais ou fontes explicitamente autorizadas.
 
 ## Executar localmente
 
